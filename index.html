@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 隨機存錢挑戰</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 高級感配色：莫蘭迪灰藍色系 */
+            --bg-color: #F4F6F8;       /* 冷灰白背景，乾淨 */
+            --card-bg: #FFFFFF;        /* 純白卡片 */
+            --text-primary: #2C3E50;   /* 深藍灰字體 */
+            --text-secondary: #7F8C8D; /* 淺灰字體 */
+            
+            /* 核心主色 - 莫蘭迪深藍灰 */
+            --accent-color: #546E7A;   
+            /* 點擊後的高亮色 */
+            --active-color: #37474F;
+            
+            --border-color: #E0E6ED;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent; /* 移除手機點擊藍框 */
+        }
+
+        body {
+            /* 設定黑體 */
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        /* 標題區塊 */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700; /* 黑體加粗，更有現代感 */
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* 儀表板卡片 */
+        .dashboard-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .status-value {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        /* 進度條 */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        .progress-bar-bg {
+            background-color: #E0E6ED;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            background-color: var(--accent-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .progress-text {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* 365 格子區 */
+        .grid {
+            display: grid;
+            /* 自動適應寬度，手機上一行約5-6個 */
+            grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+            gap: 10px;
+        }
+
+        .day-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            aspect-ratio: 1; /* 保持正方形 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            user-select: none;
+        }
+
+        /* 手機觸控優化 */
+        .day-card:active {
+            transform: scale(0.95);
+        }
+
+        /* 選中狀態 - 深藍灰填滿 */
+        .day-card.active {
+            background-color: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 12px rgba(84, 110, 122, 0.3);
+        }
+
+        /* 引導文字 */
+        .guide-text {
+            text-align: center;
+            margin: 30px 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: rgba(84, 110, 122, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        /* 底部按鈕 */
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            padding-bottom: 40px;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid var(--text-secondary);
+            color: var(--text-secondary);
+            padding: 8px 24px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .reset-btn:active {
+            background: #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>2026 隨機存錢挑戰</h1>
+            <div class="subtitle">365 Days Savings Challenge</div>
+        </header>
+
+        <div class="dashboard-card">
+            <div class="status-item">
+                <div class="status-label">已存天數</div>
+                <div class="status-value" id="days-count">0</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">累積金額</div>
+                <div class="status-value">$<span id="total-amount">0</span></div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text">達成率：<span id="progress-percent">0</span>%</div>
+        </div>
+
+        <div class="guide-text">
+            💡 <strong>今日建議：</strong> 依照今天錢包的厚度，隨機挑選一個數字存入並點擊標記。
+        </div>
+
+        <div class="grid" id="grid-container">
+            </div>
+
+        <div class="footer">
+            <button class="reset-btn" onclick="resetProgress()">重置所有進度</button>
+        </div>
+    </div>
+
+    <script>
+        const gridContainer = document.getElementById('grid-container');
+        const totalDisplay = document.getElementById('total-amount');
+        const daysDisplay = document.getElementById('days-count');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const totalDays = 365;
+        const targetAmount = 66795; // 1加到365的總和
+        
+        // 讀取紀錄
+        let savedState = JSON.parse(localStorage.getItem('2026_simple_savings')) || [];
+
+        function init() {
+            gridContainer.innerHTML = '';
+            let currentTotal = 0;
+            let currentDays = 0;
+
+            for (let i = 1; i <= totalDays; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('day-card');
+                dayDiv.textContent = i;
+                
+                if (savedState.includes(i)) {
+                    dayDiv.classList.add('active');
+                    currentTotal += i;
+                    currentDays++;
+                }
+
+                dayDiv.addEventListener('click', () => toggleDay(i, dayDiv));
+                gridContainer.appendChild(dayDiv);
+            }
+
+            updateDashboard(currentTotal, currentDays);
+        }
+
+        function toggleDay(num, element) {
+            if (savedState.includes(num)) {
+                // 取消
+                savedState = savedState.filter(item => item !== num);
+                element.classList.remove('active');
+            } else {
+                // 存入
+                savedState.push(num);
+                element.classList.add('active');
+            }
+            
+            saveData();
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            let total = 0;
+            let count = 0;
+            savedState.forEach(num => {
+                total += num;
+                count++;
+            });
+            updateDashboard(total, count);
+        }
+
+        function updateDashboard(total, days) {
+            // 更新數字
+            totalDisplay.textContent = total.toLocaleString();
+            daysDisplay.textContent = days;
+            
+            // 更新進度條
+            let percent = (total / targetAmount) * 100;
+            progressFill.style.width = percent + '%';
+            progressPercent.textContent = percent.toFixed(1);
+        }
+
+        function saveData() {
+            localStorage.setItem('2026_simple_savings', JSON.stringify(savedState));
+        }
+
+        function resetProgress() {
+            if(confirm('確定要重新開始嗎？紀錄將會歸零。')) {
+                savedState = [];
+                saveData();
+                init();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
